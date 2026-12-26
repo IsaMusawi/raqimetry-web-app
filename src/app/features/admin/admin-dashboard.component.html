@@ -1,0 +1,218 @@
+<section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+        <h1 class="text-2xl font-extrabold text-white">Admin Dashboard</h1>
+        <p class="text-sm text-slate-400">Kelola artikel blog, proyek portofolio, dan upload media (gambar / PDF).</p>
+    </div>
+
+    <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
+        <button (click)="activeTab.set('posts')"
+                [class]="activeTab() === 'posts' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+                class="rounded-lg px-4 py-1.5 text-sm transition">
+        Blog Posts ({{ posts().length }})
+        </button>
+        <button (click)="activeTab.set('portfolios')"
+                [class]="activeTab() === 'portfolios' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+                class="rounded-lg px-4 py-1.5 text-sm transition">
+        Portfolios ({{ portfolios().length }})
+        </button>
+        <button (click)="activeTab.set('profile')"
+                [class]="activeTab() === 'profile' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+                class="rounded-lg px-4 py-1.5 text-sm transition">
+        Profile
+        </button>
+    </div>
+    </div>
+
+    @if (notice()) {
+    <div class="mb-6 rounded-xl border border-sky-500/30 bg-sky-950/40 px-4 py-3 text-sm text-sky-300">
+        {{ notice() }}
+    </div>
+    }
+
+    <!-- TAB: POSTS -->
+    @if (activeTab() === 'posts') {
+    <div class="grid gap-8 lg:grid-cols-5">
+        <form (ngSubmit)="savePost()" class="card-surface space-y-4 p-6 lg:col-span-2">
+        <h2 class="text-lg font-bold text-white">{{ editingPostId() ? 'Edit Artikel' : 'Artikel Baru' }}</h2>
+        <input type="text" [(ngModel)]="postForm.title" name="pTitle" required placeholder="Judul artikel" class="input-field" />
+        <input type="text" [(ngModel)]="postForm.slug" name="pSlug" required placeholder="slug-artikel" class="input-field font-mono" />
+        <textarea [(ngModel)]="postForm.excerpt" name="pExcerpt" rows="2" placeholder="Ringkasan singkat" class="input-field"></textarea>
+        <textarea [(ngModel)]="postForm.content" name="pContent" rows="6" placeholder="Isi artikel..." class="input-field"></textarea>
+        <select [(ngModel)]="postForm.status" name="pStatus" class="input-field">
+            <option value="draft">Draft</option>
+            <option value="published">Published</option>
+        </select>
+
+        <div>
+            <label class="mb-1 block text-xs text-slate-400">Cover Image (Opsional)</label>
+            <input type="file" accept="image/*" (change)="onUploadPostCover($event)" class="text-xs text-slate-300" />
+            @if (postForm.cover_media_id) {
+            <p class="mt-1 font-mono text-xs text-emerald-400">ID: {{ postForm.cover_media_id }}</p>
+            }
+        </div>
+
+        <div class="flex gap-2 pt-2">
+            <button type="submit" class="btn-primary flex-1">{{ editingPostId() ? 'Simpan Perubahan' : 'Publish / Simpan' }}</button>
+            @if (editingPostId()) {
+            <button type="button" (click)="resetPostForm()" class="btn-secondary">Batal</button>
+            }
+        </div>
+        </form>
+
+        <div class="card-surface overflow-x-auto p-6 lg:col-span-3">
+        <h2 class="mb-4 text-lg font-bold text-white">Daftar Artikel</h2>
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+            <tr>
+                <th class="pb-3">Judul</th>
+                <th class="pb-3">Status</th>
+                <th class="pb-3 text-right">Aksi</th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+            @for (post of posts(); track post.id) {
+                <tr>
+                <td class="py-3 pr-3 font-medium text-white">{{ post.title }}</td>
+                <td class="py-3 pr-3">
+                    <span [class]="post.status === 'published' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'"
+                        class="rounded-md px-2 py-0.5 font-mono text-xs">{{ post.status }}</span>
+                </td>
+                <td class="py-3 text-right space-x-2">
+                    <button (click)="editPost(post)" class="text-sky-400 hover:underline">Edit</button>
+                    <button (click)="deletePost(post.id!)" class="text-rose-400 hover:underline">Hapus</button>
+                </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+    }
+
+    <!-- TAB: PORTFOLIOS -->
+    @if (activeTab() === 'portfolios') {
+    <div class="grid gap-8 lg:grid-cols-5">
+        <form (ngSubmit)="savePortfolio()" class="card-surface space-y-4 p-6 lg:col-span-2">
+        <h2 class="text-lg font-bold text-white">{{ editingPortfolioId() ? 'Edit Portofolio' : 'Portofolio Baru' }}</h2>
+        <input type="text" [(ngModel)]="pfForm.title" name="pfTitle" required placeholder="Nama proyek" class="input-field" />
+        <input type="text" [(ngModel)]="pfForm.slug" name="pfSlug" required placeholder="slug-proyek" class="input-field font-mono" />
+        <input type="text" [(ngModel)]="pfForm.role" name="pfRole" placeholder="Peran (mis. Backend Engineer)" class="input-field" />
+        <select [(ngModel)]="pfForm.project_type" name="pfType" class="input-field">
+            <option value="enterprise">enterprise</option>
+            <option value="personal_mvp">personal_mvp</option>
+            <option value="desktop_tool">desktop_tool</option>
+        </select>
+        <input type="text" [(ngModel)]="techStackInput" name="pfTech" placeholder="Tech stack (pisah koma, mis. Go, gRPC, PostgreSQL)" class="input-field font-mono" />
+        <input type="text" [(ngModel)]="pfForm.repo_url" name="pfRepo" placeholder="URL Repository (opsional)" class="input-field" />
+        <textarea [(ngModel)]="pfForm.summary" name="pfSummary" rows="3" placeholder="Ringkasan proyek" class="input-field"></textarea>
+
+        <div class="space-y-2">
+            <label class="block text-xs text-slate-400">Upload Cover Image</label>
+            <input type="file" accept="image/*" (change)="onUploadPortfolioFile($event, 'image')" class="text-xs text-slate-300" />
+            <label class="block text-xs text-slate-400 pt-1">Upload Dokumen PDF Portofolio</label>
+            <input type="file" accept="application/pdf" (change)="onUploadPortfolioFile($event, 'document_pdf')" class="text-xs text-slate-300" />
+            @if (pfForm.pdf_media_id) {
+            <a [href]="pfForm.pdf_media_id | mediaUrl" target="_blank" rel="noopener" class="inline-block font-mono text-xs text-sky-400 hover:underline">
+                Lihat PDF terunggah
+            </a>
+            }
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-slate-300">
+            <input type="checkbox" [(ngModel)]="pfForm.is_published" name="pfPub" class="rounded border-slate-700 bg-slate-900" />
+            Publikasikan ke halaman utama
+        </label>
+
+        <div class="flex gap-2 pt-2">
+            <button type="submit" class="btn-primary flex-1">{{ editingPortfolioId() ? 'Simpan Perubahan' : 'Simpan Portofolio' }}</button>
+            @if (editingPortfolioId()) {
+            <button type="button" (click)="resetPortfolioForm()" class="btn-secondary">Batal</button>
+            }
+        </div>
+        </form>
+
+        <div class="card-surface overflow-x-auto p-6 lg:col-span-3">
+        <h2 class="mb-4 text-lg font-bold text-white">Daftar Portofolio</h2>
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+            <tr>
+                <th class="pb-3">Proyek</th>
+                <th class="pb-3">Tipe</th>
+                <th class="pb-3 text-right">Aksi</th>
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70">
+            @for (item of portfolios(); track item.id) {
+                <tr>
+                <td class="py-3 pr-3 font-medium text-white">{{ item.title }}</td>
+                <td class="py-3 pr-3 font-mono text-xs text-slate-400">{{ item.project_type }}</td>
+                <td class="py-3 text-right space-x-2">
+                    <button (click)="editPortfolio(item)" class="text-sky-400 hover:underline">Edit</button>
+                    <button (click)="deletePortfolio(item.id!)" class="text-rose-400 hover:underline">Hapus</button>
+                </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    </div>
+    }
+
+    <!-- TAB: PROFILE -->
+    @if (activeTab() === 'profile') {
+    <form (ngSubmit)="saveProfile()" class="card-surface max-w-3xl space-y-4 p-6">
+        <h2 class="text-lg font-bold text-white">Edit Profile &amp; CV</h2>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+        <input type="text" [(ngModel)]="profileForm.full_name" name="prName" required placeholder="Nama lengkap" class="input-field" />
+        <input type="text" [(ngModel)]="profileForm.location" name="prLoc" placeholder="Lokasi" class="input-field" />
+        </div>
+
+        <input type="text" [(ngModel)]="profileForm.headline" name="prHeadline" placeholder="Headline profesional" class="input-field" />
+
+        <div class="grid gap-4 sm:grid-cols-3">
+        <input type="email" [(ngModel)]="profileForm.email" name="prEmail" placeholder="Email" class="input-field" />
+        <input type="text" [(ngModel)]="profileForm.phone" name="prPhone" placeholder="No. Telepon" class="input-field" />
+        <input type="text" [(ngModel)]="profileForm.linkedin_url" name="prLinkedin" placeholder="URL LinkedIn" class="input-field" />
+        </div>
+
+        <textarea [(ngModel)]="profileForm.summary" name="prSummary" rows="4" placeholder="Ringkasan profil profesional..." class="input-field"></textarea>
+
+        <div>
+        <label class="mb-1 block text-xs text-slate-400">Tech Stack (pisahkan dengan koma)</label>
+        <input type="text" [(ngModel)]="profileTechInput" name="prTech" placeholder="Go, gRPC, PostgreSQL, Angular, VersityGW, Docker" class="input-field font-mono" />
+        </div>
+
+        <div>
+        <label class="mb-1 block text-xs text-slate-400">Ringkasan Arsitektur &amp; Fokus Teknis</label>
+        <textarea [(ngModel)]="profileForm.architecture_summary" name="prArch" rows="4" placeholder="Penjelasan singkat arsitektur microservices, distributed systems, geospatial AI, dll..." class="input-field"></textarea>
+        </div>
+
+        <div class="grid gap-4 pt-2 sm:grid-cols-2">
+        <div>
+            <label class="mb-1 block text-xs text-slate-400">Upload CV (PDF)</label>
+            <input type="file" accept="application/pdf" (change)="onUploadProfilePdf($event, 'cv')" class="text-xs text-slate-300" />
+            @if (profileForm.cv_pdf_media_id) {
+            <a [href]="profileForm.cv_pdf_media_id | mediaUrl" target="_blank" rel="noopener" class="mt-1 inline-block font-mono text-xs text-sky-400 hover:underline">
+                Lihat CV terunggah
+            </a>
+            }
+        </div>
+        <div>
+            <label class="mb-1 block text-xs text-slate-400">Upload Portofolio (PDF)</label>
+            <input type="file" accept="application/pdf" (change)="onUploadProfilePdf($event, 'portfolio')" class="text-xs text-slate-300" />
+            @if (profileForm.portfolio_pdf_media_id) {
+            <a [href]="profileForm.portfolio_pdf_media_id | mediaUrl" target="_blank" rel="noopener" class="mt-1 inline-block font-mono text-xs text-sky-400 hover:underline">
+                Lihat PDF Portofolio terunggah
+            </a>
+            }
+        </div>
+        </div>
+
+        <div class="pt-3">
+        <button type="submit" class="btn-primary">Simpan Perubahan Profile</button>
+        </div>
+    </form>
+    }
+</section>
