@@ -1,0 +1,53 @@
+@if (notif.notice(); as alert) {
+    <!-- Backdrop gelap full-screen -->
+    <div
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+    (click)="notif.clear()"
+    >
+    <!-- Kotak Modal Popup -->
+    <div
+        class="w-full max-w-sm rounded-2xl border p-6 text-center shadow-2xl transition"
+        [class]="
+        alert.type === 'success'
+            ? 'border-emerald-500/40 bg-slate-900 text-emerald-300'
+            : 'border-rose-500/40 bg-slate-900 text-rose-300'
+        "
+        (click)="$event.stopPropagation()"
+        role="dialog"
+        aria-modal="true"
+    >
+        <!-- Ikon Status -->
+        <div
+        class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-2xl font-bold"
+        [class]="
+            alert.type === 'success'
+            ? 'bg-emerald-500/15 text-emerald-400'
+            : 'bg-rose-500/15 text-rose-400'
+        "
+        >
+        {{ alert.type === 'success' ? '✓' : '✕' }}
+        </div>
+
+        <h3 class="text-lg font-bold text-white">
+        {{ alert.type === 'success' ? 'Berhasil' : 'Gagal' }}
+        </h3>
+
+        <p class="mt-2 text-sm leading-relaxed text-slate-300">
+        {{ alert.text }}
+        </p>
+
+        <button
+        type="button"
+        (click)="notif.clear()"
+        class="mt-6 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition"
+        [class]="
+            alert.type === 'success'
+            ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
+            : 'bg-rose-500 text-white hover:bg-rose-400'
+        "
+        >
+        OK
+        </button>
+    </div>
+    </div>
+}

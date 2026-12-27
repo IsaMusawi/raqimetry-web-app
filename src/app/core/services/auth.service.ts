@@ -81,4 +81,11 @@ export class AuthService {
       return null;
     }
   }
+
+  changePassword(oldPassword: string, newPassword: string): Observable<ApiResponse<{ success: boolean; message: string }>> {
+    return this.http.put<ApiResponse<{ success: boolean; message: string }>>(
+      `${this.baseUrl}/admin/password`,
+      { old_password: oldPassword, new_password: newPassword }
+    );
+  }
 }

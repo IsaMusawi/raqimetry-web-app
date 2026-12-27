@@ -1,6 +1,118 @@
-<footer class="mt-20 border-t border-slate-800/80 bg-slate-950">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:px-6">
-    <p>© {{ year }} <span class="font-semibold text-slate-300">raqimetry</span>. Built with Go, gRPC, PostgreSQL, VersityGW &amp; Angular.</p>
-    <p class="font-mono text-xs text-slate-600">Single Entry Point · Tailwind CSS</p>
+<footer class="relative mt-20 overflow-hidden border-t border-slate-800/80 bg-slate-950">
+  <!-- Garis aksen gradien & pola blueprint tipis di tepi atas -->
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sky-500/35 to-transparent"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] [background-size:40px_40px] opacity-20 [mask-image:radial-gradient(ellipse_60%_75%_at_50%_0%,#000_20%,transparent_100%)]"
+  ></div>
+  <div
+    class="pointer-events-none absolute left-1/2 top-0 h-32 w-[420px] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl"
+  ></div>
+
+  <div class="relative mx-auto max-w-6xl px-4 pb-8 pt-14 sm:px-6">
+    <!-- Upper Section -->
+    <div class="grid gap-10 md:grid-cols-12 md:gap-8">
+      <!-- Brand & Tagline -->
+      <div class="md:col-span-5">
+        <a routerLink="/" class="group inline-flex items-center gap-2.5">
+          <span
+            class="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-400/25 bg-gradient-to-br from-sky-500/20 via-slate-900 to-cyan-500/10 transition-colors duration-200 group-hover:border-sky-400/50"
+          >
+            <svg
+              class="h-4 w-4 text-sky-300"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9" opacity="0.55" />
+              <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9" opacity="0.55" />
+              <path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15" opacity="0.55" />
+              <path d="M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" opacity="0.55" />
+              <path d="M9 16.5v-9h3.4a2.6 2.6 0 0 1 0 5.2H9" stroke-width="2" />
+              <path d="m12.8 12.7 2.7 3.8" stroke-width="2" />
+            </svg>
+          </span>
+          <span class="text-base font-bold tracking-tight text-slate-100">
+            raqi<span class="text-sky-400">metry</span>
+          </span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
+          Ruang catatan, ide, dan karya pilihan.
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <div class="md:col-span-3">
+        <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+          Navigasi
+        </h3>
+        <ul class="mt-4 space-y-2.5 text-sm">
+          <li>
+            <a routerLink="/" class="text-slate-400 transition hover:text-sky-300">Home</a>
+          </li>
+          <li>
+            <a routerLink="/blog" class="text-slate-400 transition hover:text-sky-300">Blog</a>
+          </li>
+          <li>
+            <a routerLink="/portfolio" class="text-slate-400 transition hover:text-sky-300">Portfolio</a>
+          </li>
+          <li>
+            <a routerLink="/profile" class="text-slate-400 transition hover:text-sky-300">Profile</a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Tech Stack -->
+      <div class="md:col-span-4">
+        <h3 class="font-mono text-[11px] font-semibold uppercase tracking-widest text-slate-500">
+          Dibangun dengan
+        </h3>
+        <div class="mt-4 flex flex-wrap gap-2">
+          @for (tech of techStack; track tech) {
+            <span
+              class="rounded-lg border border-slate-800/90 bg-slate-900/70 px-2.5 py-1 font-mono text-xs text-slate-300 transition hover:border-sky-500/35 hover:text-sky-300"
+            >
+              {{ tech }}
+            </span>
+          }
+        </div>
+      </div>
     </div>
+
+    <!-- Bottom Bar -->
+    <div
+      class="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/70 pt-6 text-xs text-slate-500 sm:flex-row"
+    >
+      <p>
+        © {{ year }} <span class="font-semibold text-slate-300">raqimetry</span>
+        <span class="mx-2 text-slate-700">·</span>
+        <span class="font-mono text-slate-400">Single Entry Point</span>
+      </p>
+
+      <button
+        type="button"
+        (click)="scrollToTop()"
+        class="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900/70 px-3 py-1.5 font-mono text-xs text-slate-400 transition hover:border-slate-600 hover:text-sky-300"
+      >
+        <svg
+          class="h-3.5 w-3.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m18 15-6-6-6 6" />
+        </svg>
+        Ke atas
+      </button>
+    </div>
+  </div>
 </footer>
