@@ -1,54 +1,105 @@
-<section class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-    <!-- Hero Ringkas -->
-    <div class="card-surface p-8 sm:p-12">
-    <span class="inline-flex items-center rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 font-mono text-xs font-medium text-sky-400">
-        Engineering Blog &amp; Notes
-    </span>
+<!-- Hero Section dengan Subtle Line Grid (Blueprint) + Soft Glow -->
+<section class="relative overflow-hidden border-b border-slate-800/70">
+  <!-- Pola Line Grid halus khas blueprint / geometri -->
+  <div
+    class="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] [background-size:40px_40px] opacity-35 [mask-image:radial-gradient(ellipse_65%_60%_at_50%_0%,#000_65%,transparent_100%)]"
+  ></div>
+  <!-- Ambient Glow biru tipis di tengah atas -->
+  <div
+    class="pointer-events-none absolute left-1/2 top-0 h-64 w-[520px] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl"
+  ></div>
 
-    @if (profile(); as p) {
-        <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{{ p.full_name }}</h1>
-        <p class="mt-3 text-lg font-medium text-sky-400">{{ p.headline }}</p>
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-        Catatan teknis seputar backend microservices, sistem terdistribusi, Go, gRPC, PostgreSQL, serta geospatial &amp; AI pipeline.
-        </p>
-    } @else {
-        <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">Raqimetry</h1>
-        <p class="mt-4 max-w-2xl text-slate-400">
-        Catatan teknis seputar backend engineering, sistem terdistribusi, dan geospatial data processing.
-        </p>
-    }
+  <div class="relative mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 sm:py-28">
+    <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-6xl">
+      Ruang catatan, ide, dan
+      <span class="bg-gradient-to-r from-sky-400 to-cyan-300 bg-clip-text text-transparent">
+        karya pilihan
+      </span>.
+    </h1>
 
-    <div class="mt-8 flex flex-wrap gap-3">
-        <a routerLink="/blog" class="btn-primary">Baca Blog</a>
-        <a routerLink="/portfolio" class="btn-secondary">Lihat Portfolio</a>
-        <a routerLink="/profile" class="btn-secondary">Tentang &amp; CV</a>
+    <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">
+      Kumpulan tulisan, dokumentasi, dan proyek yang sedang dibangun dan dipelajari.
+    </p>
+
+    <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+      <a routerLink="/blog" class="btn-primary px-6 py-3">Baca Artikel</a>
+      <a routerLink="/portfolio" class="btn-secondary px-6 py-3">Lihat Portfolio</a>
     </div>
+  </div>
+</section>
+
+<!-- Main Content -->
+<section class="mx-auto max-w-5xl px-4 py-14 sm:px-6">
+  <!-- Artikel Terbaru (Editorial List) -->
+  <div>
+    <div class="mb-6 flex items-baseline justify-between border-b border-slate-800/80 pb-3">
+      <h2 class="text-lg font-bold tracking-tight text-white">Artikel Terbaru</h2>
+      <a routerLink="/blog" class="text-sm font-medium text-sky-400 transition hover:text-sky-300">
+        Semua artikel →
+      </a>
     </div>
 
-    <!-- Highlight Blog (Main Stage) -->
-    <div class="mt-14">
-    <div class="mb-6 flex items-center justify-between">
-        <h2 class="text-xl font-bold text-white">Artikel Terbaru</h2>
-        <a routerLink="/blog" class="text-sm font-medium text-sky-400 hover:text-sky-300">Semua artikel →</a>
-    </div>
-
-    @if (posts().length === 0) {
-        <div class="card-surface p-8 text-center text-slate-400">Belum ada artikel yang dipublikasikan.</div>
-    } @else {
-        <div class="grid gap-6 sm:grid-cols-2">
-        @for (post of posts().slice(0, 4); track post.id) {
-            <a [routerLink]="['/blog', post.slug]" class="card-surface flex flex-col justify-between p-6 transition hover:border-sky-500/50">
-            <div>
-                @if (post.published_at) {
-                <span class="font-mono text-xs text-slate-500">{{ post.published_at | date:'mediumDate' }}</span>
-                }
-                <h3 class="mt-2 text-lg font-bold text-white">{{ post.title }}</h3>
-                <p class="mt-2 line-clamp-2 text-sm text-slate-400">{{ post.excerpt }}</p>
-            </div>
-            <span class="mt-4 inline-block text-sm font-medium text-sky-400">Baca selengkapnya →</span>
-            </a>
+    @if (loading()) {
+      <p class="py-10 text-center text-sm text-slate-500">Memuat artikel...</p>
+    } @else if (posts().length === 0) {
+      <div class="rounded-2xl border border-dashed border-slate-800 px-6 py-14 text-center">
+        <p class="text-sm font-medium text-slate-300">Belum ada artikel yang dipublikasikan.</p>
+        @if (auth.currentUser()) {
+          <a routerLink="/admin" class="btn-secondary mt-4">Tulis Artikel Pertama</a>
         }
-        </div>
+      </div>
+    } @else {
+      <div class="divide-y divide-slate-800/70">
+        @for (post of posts().slice(0, 5); track post.id) {
+          <a
+            [routerLink]="['/blog', post.slug]"
+            class="group flex flex-col justify-between gap-2 py-5 transition sm:flex-row sm:items-baseline"
+          >
+            <div class="max-w-2xl">
+              <h3 class="text-base font-semibold text-slate-100 transition group-hover:text-sky-400 sm:text-lg">
+                {{ post.title }}
+              </h3>
+              @if (post.excerpt) {
+                <p class="mt-1 line-clamp-1 text-sm text-slate-400">{{ post.excerpt }}</p>
+              }
+            </div>
+            @if (post.published_at) {
+              <span class="shrink-0 font-mono text-xs text-slate-500">
+                {{ post.published_at | date:'mediumDate' }}
+              </span>
+            }
+          </a>
+        }
+      </div>
     }
+  </div>
+
+  <!-- Karya Pilihan (Otomatis tampil jika sudah ada data portfolio) -->
+  @if (portfolios().length > 0) {
+    <div class="mt-16">
+      <div class="mb-6 flex items-baseline justify-between border-b border-slate-800/80 pb-3">
+        <h2 class="text-lg font-bold tracking-tight text-white">Karya Pilihan</h2>
+        <a routerLink="/portfolio" class="text-sm font-medium text-sky-400 transition hover:text-sky-300">
+          Semua karya →
+        </a>
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        @for (item of portfolios().slice(0, 3); track item.id) {
+          <a
+            [routerLink]="['/portfolio', item.id]"
+            class="card-surface group flex flex-col justify-between p-5 transition hover:border-sky-500/40"
+          >
+            <div>
+              <h3 class="text-base font-semibold text-white transition group-hover:text-sky-300">
+                {{ item.title }}
+              </h3>
+              <p class="mt-2 line-clamp-2 text-sm text-slate-400">{{ item.summary }}</p>
+            </div>
+            <span class="mt-4 font-mono text-xs text-slate-500">{{ item.project_type }}</span>
+          </a>
+        }
+      </div>
     </div>
+  }
 </section>

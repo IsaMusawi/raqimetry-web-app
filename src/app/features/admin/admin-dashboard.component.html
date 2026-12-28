@@ -21,6 +21,11 @@
                 class="rounded-lg px-4 py-1.5 text-sm transition">
         Profile
         </button>
+        <button (click)="activeTab.set('security')"
+                [class]="activeTab() === 'security' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+                class="rounded-lg px-4 py-1.5 text-sm transition">
+        Keamanan
+        </button>
     </div>
     </div>
 
@@ -215,4 +220,44 @@
         </div>
     </form>
     }
+
+    <!-- TAB: KEAMANAN / UPDATE PASSWORD -->
+      @if (activeTab() === 'security') {
+        <form (ngSubmit)="changePassword()" class="card-surface max-w-md space-y-4 p-6">
+          <h2 class="text-lg font-bold text-white">Ganti Password Admin</h2>
+          <p class="text-xs text-slate-400">
+            Setelah password diperbarui, semua sesi refresh token lama akan dicabut.
+          </p>
+
+          @if (pwError()) {
+            <div class="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-300">
+              {{ pwError() }}
+            </div>
+          }
+
+          <div>
+            <label class="mb-1.5 block text-xs text-slate-400">Password Lama</label>
+            <input type="password" [(ngModel)]="pwForm.oldPassword" name="oldPw" required
+                   placeholder="••••••••" class="input-field" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs text-slate-400">Password Baru (min. 8 karakter)</label>
+            <input type="password" [(ngModel)]="pwForm.newPassword" name="newPw" required minlength="8"
+                   placeholder="••••••••" class="input-field" />
+          </div>
+
+          <div>
+            <label class="mb-1.5 block text-xs text-slate-400">Konfirmasi Password Baru</label>
+            <input type="password" [(ngModel)]="pwForm.confirmPassword" name="confirmPw" required
+                   placeholder="••••••••" class="input-field" />
+          </div>
+
+          <div class="pt-2">
+            <button type="submit" [disabled]="pwSubmitting()" class="btn-primary w-full">
+              {{ pwSubmitting() ? 'Menyimpan...' : 'Perbarui Password' }}
+            </button>
+          </div>
+        </form>
+      }
 </section>

@@ -1,0 +1,133 @@
+<section class="relative min-h-[70vh] overflow-hidden">
+  <!-- Subtle Blueprint Line Grid & Glow -->
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] [background-size:40px_40px] opacity-25 [mask-image:radial-gradient(ellipse_65%_80%_at_50%_0%,#000_25%,transparent_100%)]"
+  ></div>
+  <div
+    class="pointer-events-none absolute left-1/2 top-0 h-56 w-[520px] -translate-x-1/2 rounded-full bg-sky-500/10 blur-3xl"
+  ></div>
+
+  <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+    <!-- Editorial Header -->
+    <div class="max-w-2xl">
+      <span
+        class="inline-flex items-center gap-2 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-sky-400"
+      >
+        <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+        Selected Works
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+        Portofolio
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-slate-400">
+        Kumpulan proyek enterprise, backend microservices, dan eksperimen teknis.
+      </p>
+    </div>
+
+    <div class="my-10 h-px w-full bg-gradient-to-r from-slate-800 via-slate-800/70 to-transparent"></div>
+
+    <!-- Content -->
+    @if (loading()) {
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (n of [1, 2, 3]; track n) {
+          <div class="animate-pulse rounded-2xl border border-slate-800/80 bg-slate-900/40 p-6">
+            <div class="mb-4 h-44 rounded-xl bg-slate-800/70"></div>
+            <div class="h-3 w-24 rounded bg-slate-800/80"></div>
+            <div class="mt-4 h-5 w-3/4 rounded bg-slate-800/80"></div>
+            <div class="mt-3 h-3 w-full rounded bg-slate-800/60"></div>
+            <div class="mt-2 h-3 w-2/3 rounded bg-slate-800/60"></div>
+          </div>
+        }
+      </div>
+    } @else if (items().length === 0) {
+      <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 px-6 py-16 text-center">
+        <p class="text-base font-semibold text-slate-200">Belum ada portofolio yang dipublikasikan</p>
+        <p class="mt-1.5 text-sm text-slate-500">
+          Daftar proyek dan dokumentasi teknis akan tampil di sini setelah dipublish.
+        </p>
+      </div>
+    } @else {
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @for (item of items(); track item.id) {
+          <article
+            class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-800/85 bg-slate-900/50 backdrop-blur-sm transition duration-300 hover:-translate-y-0.5 hover:border-sky-500/40 hover:bg-slate-900/80 hover:shadow-[0_12px_36px_-18px_rgba(14,165,233,0.35)]"
+          >
+            <div>
+              @if (item.cover_media_id) {
+                <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-slate-800/80 bg-slate-950">
+                  <img
+                    [src]="item.cover_media_id | mediaUrl"
+                    [alt]="item.title"
+                    class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent"></div>
+                </div>
+              } @else {
+                <div class="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-slate-800/80 bg-slate-950/70">
+                  <div
+                    class="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] [background-size:24px_24px] opacity-30"
+                  ></div>
+                  <span class="relative font-mono text-xs uppercase tracking-widest text-slate-600">
+                    {{ item.project_type }}
+                  </span>
+                </div>
+              }
+
+              <div class="p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span
+                    class="rounded-md border border-sky-500/20 bg-sky-500/10 px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-sky-400"
+                  >
+                    {{ item.project_type }}
+                  </span>
+                  @if (item.role) {
+                    <span class="truncate font-mono text-[11px] text-slate-500">{{ item.role }}</span>
+                  }
+                </div>
+
+                <h2 class="mt-3.5 text-lg font-bold tracking-tight text-white transition group-hover:text-sky-300">
+                  {{ item.title }}
+                </h2>
+                <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-400">
+                  {{ item.summary }}
+                </p>
+
+                @if (item.tech_stack && item.tech_stack.length > 0) {
+                  <div class="mt-5 flex flex-wrap gap-1.5">
+                    @for (tech of item.tech_stack; track tech) {
+                      <span
+                        class="rounded-md border border-slate-800 bg-slate-950/70 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                      >
+                        {{ tech }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 border-t border-slate-800/70 px-6 py-4">
+              <a
+                [routerLink]="['/portfolio', item.id]"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500/15 px-3.5 py-2 text-sm font-semibold text-sky-300 transition hover:bg-sky-500 hover:text-slate-950"
+              >
+                Lihat Detail
+                <span aria-hidden="true">→</span>
+              </a>
+              @if (item.pdf_media_id) {
+                <a
+                  [href]="item.pdf_media_id | mediaUrl"
+                  target="_blank"
+                  rel="noopener"
+                  class="btn-secondary !px-3.5 !py-2 font-mono text-xs"
+                >
+                  PDF
+                </a>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
