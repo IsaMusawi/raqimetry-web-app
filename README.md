@@ -144,3 +144,8 @@ The production build is served by Nginx on `http://localhost:4200` with SPA rout
 * **Portfolio:** `http://localhost:4200/portfolio`
 * **Profile:** `http://localhost:4200/profile`
 * **Admin Login:** `http://localhost:4200/admin/login`[cite: 1, 2]
+
+## Related Repositories
+* **BFF Gateway (`api/app`):** `raqimetry-api-app`
+* **Auth Service (`api/auth`):** `raqimetry-api-auth`
+* **Media Service (`api/image`):** `raqimetry-api-image`
