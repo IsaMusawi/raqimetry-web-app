@@ -24,8 +24,73 @@
   </div>
 </section>
 
-<!-- List Artikel -->
-<section class="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+<!-- Filter Kategori & Tag + List Artikel -->
+<section class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+  <!-- Filter Kategori -->
+  @if (categories().length > 0) {
+    <div class="mb-4 flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        (click)="clearFilters()"
+        [class]="
+          !selectedCategory() && !selectedTag()
+            ? 'border-sky-500/50 bg-sky-500 text-slate-950 font-semibold'
+            : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-600 hover:text-white'
+        "
+        class="rounded-full border px-3.5 py-1.5 text-xs transition"
+      >
+        Semua
+      </button>
+      @for (cat of categories(); track cat.id) {
+        <button
+          type="button"
+          (click)="filterByCategory(cat.slug)"
+          [class]="
+            selectedCategory() === cat.slug
+              ? 'border-sky-500/50 bg-sky-500 text-slate-950 font-semibold'
+              : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-sky-500/40 hover:text-sky-300'
+          "
+          class="rounded-full border px-3.5 py-1.5 text-xs transition"
+        >
+          {{ cat.name }}
+          @if (cat.post_count) {
+            <span class="ml-1 opacity-70">({{ cat.post_count }})</span>
+          }
+        </button>
+      }
+    </div>
+  }
+
+  <!-- Filter Tag -->
+  @if (tags().length > 0) {
+    <div class="mb-8 flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 font-mono text-[11px] uppercase tracking-wider text-slate-500">Tag:</span>
+      @for (tag of tags(); track tag.id) {
+        <button
+          type="button"
+          (click)="filterByTag(tag.slug)"
+          [class]="
+            selectedTag() === tag.slug
+              ? 'border-sky-400 bg-sky-500/20 text-sky-200 font-semibold'
+              : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+          "
+          class="rounded-md border px-2.5 py-1 font-mono text-[11px] transition"
+        >
+          #{{ tag.name }}
+        </button>
+      }
+      @if (selectedCategory() || selectedTag()) {
+        <button
+          type="button"
+          (click)="clearFilters()"
+          class="ml-2 text-xs text-rose-400 hover:underline"
+        >
+          Reset filter
+        </button>
+      }
+    </div>
+  }
+
   @if (loading()) {
     <div class="space-y-4">
       @for (i of [1, 2, 3]; track i) {
@@ -38,13 +103,25 @@
     </div>
   } @else if (posts().length === 0) {
     <div class="rounded-2xl border border-dashed border-slate-800 px-6 py-16 text-center">
-      <p class="text-sm font-medium text-slate-300">Belum ada artikel yang dipublikasikan.</p>
-      <p class="mt-1 text-xs text-slate-500">Tulisan baru akan tampil di sini setelah diterbitkan.</p>
+      <p class="text-sm font-medium text-slate-300">
+        @if (selectedCategory() || selectedTag()) {
+          Tidak ada artikel untuk filter yang dipilih.
+        } @else {
+          Belum ada artikel yang dipublikasikan.
+        }
+      </p>
+      <p class="mt-1 text-xs text-slate-500">
+        @if (selectedCategory() || selectedTag()) {
+          Coba pilih kategori atau tag lain.
+        } @else {
+          Tulisan baru akan tampil di sini setelah diterbitkan.
+        }
+      </p>
     </div>
   } @else {
     <div class="mb-6 flex items-center justify-between border-b border-slate-800/70 pb-3">
       <span class="font-mono text-xs text-slate-500">
-        {{ posts().length }} artikel diterbitkan
+        {{ posts().length }} artikel ditemukan
       </span>
     </div>
 
@@ -68,22 +145,49 @@
 
           <div class="flex flex-1 flex-col justify-between p-6">
             <div>
-              @if (post.published_at) {
-                <time class="font-mono text-xs text-slate-500">
-                  {{ post.published_at | date:'mediumDate' }}
-                </time>
-              }
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                @if (post.category; as cat) {
+                  <button
+                    type="button"
+                    (click)="filterByCategory(cat.slug)"
+                    class="rounded-full border border-sky-500/25 bg-sky-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-sky-300 transition hover:bg-sky-500/20"
+                  >
+                    {{ cat.name }}
+                  </button>
+                }
+                @if (post.published_at) {
+                  <time class="font-mono text-slate-500">
+                    {{ post.published_at | date:'mediumDate' }}
+                  </time>
+                }
+                <span class="text-slate-600">•</span>
+                <span class="font-mono text-slate-500">{{ readingTime(post.content) }} mnt baca</span>
+              </div>
 
-              <h2 class="mt-1.5 text-xl font-bold tracking-tight text-slate-100 transition group-hover:text-sky-300">
+              <h2 class="mt-2.5 text-xl font-bold tracking-tight text-slate-100 transition group-hover:text-sky-300">
                 <a [routerLink]="['/blog', post.slug]" class="hover:underline decoration-sky-400/40 underline-offset-4">
                   {{ post.title }}
                 </a>
               </h2>
 
               @if (post.excerpt) {
-                <p class="mt-2.5 line-clamp-2 text-sm leading-relaxed text-slate-400">
+                <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-400">
                   {{ post.excerpt }}
                 </p>
+              }
+
+              @if (post.tags && post.tags.length > 0) {
+                <div class="mt-4 flex flex-wrap gap-1.5">
+                  @for (tag of post.tags; track tag.id) {
+                    <button
+                      type="button"
+                      (click)="filterByTag(tag.slug)"
+                      class="rounded-md border border-slate-800 bg-slate-950/70 px-2 py-0.5 font-mono text-[11px] text-slate-400 transition hover:border-sky-500/40 hover:text-sky-300"
+                    >
+                      #{{ tag.name }}
+                    </button>
+                  }
+                </div>
               }
             </div>
 

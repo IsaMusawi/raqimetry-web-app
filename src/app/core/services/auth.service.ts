@@ -10,7 +10,8 @@ const USER_KEY = 'raqimetry_user';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly baseUrl = `${environment.apiUrl}/auth`;
+  private readonly baseUrl = `${environment.apiUrl}`;
+  private readonly baseUrlAuth = `${this.baseUrl}/auth`;
 
   readonly currentUser = signal<AuthUser | null>(this.loadStoredUser());
 
@@ -30,19 +31,19 @@ export class AuthService {
 
   login(identifier: string, password: string): Observable<ApiResponse<AuthTokenResponse>> {
     return this.http
-      .post<ApiResponse<AuthTokenResponse>>(`${this.baseUrl}/login`, { identifier, password })
+      .post<ApiResponse<AuthTokenResponse>>(`${this.baseUrlAuth}/login`, { identifier, password })
       .pipe(tap((res) => this.storeSession(res.data)));
   }
 
   refresh(): Observable<ApiResponse<AuthTokenResponse>> {
     const refresh_token = this.refreshToken ?? '';
     return this.http
-      .post<ApiResponse<AuthTokenResponse>>(`${this.baseUrl}/refresh`, { refresh_token })
+      .post<ApiResponse<AuthTokenResponse>>(`${this.baseUrlAuth}/refresh`, { refresh_token })
       .pipe(tap((res) => this.storeSession(res.data)));
   }
 
   me(): Observable<ApiResponse<AuthUser>> {
-    return this.http.get<ApiResponse<AuthUser>>(`${this.baseUrl}/me`).pipe(
+    return this.http.get<ApiResponse<AuthUser>>(`${this.baseUrlAuth}/me`).pipe(
       tap((res) => {
         localStorage.setItem(USER_KEY, JSON.stringify(res.data));
         this.currentUser.set(res.data);
@@ -53,7 +54,7 @@ export class AuthService {
   logout(): void {
     const refresh_token = this.refreshToken;
     if (refresh_token) {
-      this.http.post(`${this.baseUrl}/logout`, { refresh_token }).subscribe({ error: () => {} });
+      this.http.post(`${this.baseUrlAuth}/logout`, { refresh_token }).subscribe({ error: () => {} });
     }
     this.clearSession();
   }

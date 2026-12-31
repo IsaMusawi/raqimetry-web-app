@@ -1,263 +1,706 @@
 <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-    <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+  <div class="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
     <div>
-        <h1 class="text-2xl font-extrabold text-white">Admin Dashboard</h1>
-        <p class="text-sm text-slate-400">Kelola artikel blog, proyek portofolio, dan upload media (gambar / PDF).</p>
+      <h1 class="text-2xl font-extrabold text-white">Admin Dashboard</h1>
+      <p class="text-sm text-slate-400">
+        Kelola artikel blog (Markdown, gambar inline, video embed), kategori &amp; tag, portofolio, dan profil.
+      </p>
     </div>
 
-    <div class="inline-flex rounded-xl border border-slate-800 bg-slate-900 p-1">
-        <button (click)="activeTab.set('posts')"
-                [class]="activeTab() === 'posts' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
-                class="rounded-lg px-4 py-1.5 text-sm transition">
+    <div class="flex flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-900 p-1">
+      <button (click)="activeTab.set('posts')"
+              [class]="activeTab() === 'posts' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+              class="rounded-lg px-3.5 py-1.5 text-sm transition">
         Blog Posts ({{ posts().length }})
-        </button>
-        <button (click)="activeTab.set('portfolios')"
-                [class]="activeTab() === 'portfolios' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
-                class="rounded-lg px-4 py-1.5 text-sm transition">
+      </button>
+      <button (click)="activeTab.set('taxonomy')"
+              [class]="activeTab() === 'taxonomy' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+              class="rounded-lg px-3.5 py-1.5 text-sm transition">
+        Kategori &amp; Tag ({{ categories().length }}/{{ tags().length }})
+      </button>
+      <button (click)="activeTab.set('portfolios')"
+              [class]="activeTab() === 'portfolios' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+              class="rounded-lg px-3.5 py-1.5 text-sm transition">
         Portfolios ({{ portfolios().length }})
-        </button>
-        <button (click)="activeTab.set('profile')"
-                [class]="activeTab() === 'profile' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
-                class="rounded-lg px-4 py-1.5 text-sm transition">
+      </button>
+      <button (click)="activeTab.set('profile')"
+              [class]="activeTab() === 'profile' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+              class="rounded-lg px-3.5 py-1.5 text-sm transition">
         Profile
-        </button>
-        <button (click)="activeTab.set('security')"
-                [class]="activeTab() === 'security' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
-                class="rounded-lg px-4 py-1.5 text-sm transition">
+      </button>
+      <button (click)="activeTab.set('security')"
+              [class]="activeTab() === 'security' ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'"
+              class="rounded-lg px-3.5 py-1.5 text-sm transition">
         Keamanan
-        </button>
+      </button>
     </div>
-    </div>
+  </div>
 
-    @if (notice()) {
+  @if (notice()) {
     <div class="mb-6 rounded-xl border border-sky-500/30 bg-sky-950/40 px-4 py-3 text-sm text-sky-300">
-        {{ notice() }}
+      {{ notice() }}
     </div>
-    }
+  }
 
-    <!-- TAB: POSTS -->
-    @if (activeTab() === 'posts') {
-    <div class="grid gap-8 lg:grid-cols-5">
-        <form (ngSubmit)="savePost()" class="card-surface space-y-4 p-6 lg:col-span-2">
-        <h2 class="text-lg font-bold text-white">{{ editingPostId() ? 'Edit Artikel' : 'Artikel Baru' }}</h2>
-        <input type="text" [(ngModel)]="postForm.title" name="pTitle" required placeholder="Judul artikel" class="input-field" />
-        <input type="text" [(ngModel)]="postForm.slug" name="pSlug" required placeholder="slug-artikel" class="input-field font-mono" />
-        <textarea [(ngModel)]="postForm.excerpt" name="pExcerpt" rows="2" placeholder="Ringkasan singkat" class="input-field"></textarea>
-        <textarea [(ngModel)]="postForm.content" name="pContent" rows="6" placeholder="Isi artikel..." class="input-field"></textarea>
-        <select [(ngModel)]="postForm.status" name="pStatus" class="input-field">
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-        </select>
+  <!-- TAB: POSTS -->
+  @if (activeTab() === 'posts') {
+    <div class="space-y-8">
+      <!-- Form Editor Full-Width -->
+      <form (ngSubmit)="savePost()" class="card-surface space-y-5 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">
+              {{ editingPostId() ? 'Edit Artikel' : 'Artikel Baru' }}
+            </h2>
+            <p class="text-xs text-slate-400">
+              Tulis konten dalam format Markdown. Gunakan toolbar untuk menyisipkan gambar atau video YouTube/Vimeo di tengah artikel.
+            </p>
+          </div>
+          @if (editingPostId()) {
+            <button type="button" (click)="resetPostForm()" class="btn-secondary text-xs">
+              + Buat Artikel Baru
+            </button>
+          }
+        </div>
+
+        <!-- Judul & Slug -->
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label class="mb-1.5 block text-xs font-medium text-slate-400">Judul Artikel</label>
+            <input type="text"
+                   [(ngModel)]="postForm.title"
+                   (ngModelChange)="onPostTitleChange($event)"
+                   name="pTitle"
+                   required
+                   placeholder="Judul artikel"
+                   class="input-field" />
+          </div>
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label class="text-xs font-medium text-slate-400">Slug URL</label>
+              <button type="button" (click)="regeneratePostSlug()" class="font-mono text-[11px] text-sky-400 hover:underline">
+                Generate ulang
+              </button>
+            </div>
+            <input type="text"
+                   [(ngModel)]="postForm.slug"
+                   (ngModelChange)="onPostSlugChange()"
+                   name="pSlug"
+                   required
+                   placeholder="slug-artikel"
+                   class="input-field font-mono" />
+          </div>
+        </div>
+
+        <!-- Kategori, Status & Ringkasan -->
+        <div class="grid gap-4 md:grid-cols-3">
+          <div>
+            <label class="mb-1.5 block text-xs font-medium text-slate-400">Kategori</label>
+            <select [(ngModel)]="postCategorySelect" name="pCategory" class="input-field">
+              <option value="">Tanpa kategori</option>
+              @for (cat of categories(); track cat.id) {
+                <option [value]="cat.id">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-xs font-medium text-slate-400">Status</label>
+            <select [(ngModel)]="postForm.status" name="pStatus" class="input-field">
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+            </select>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-xs font-medium text-slate-400">Cover Image (Opsional)</label>
+            <input type="file"
+                   accept="image/*"
+                   (change)="onUploadPostCover($event)"
+                   [disabled]="uploadingCover()"
+                   class="block w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-slate-200 hover:file:bg-slate-700" />
+            @if (uploadingCover()) {
+              <p class="mt-1 text-xs text-sky-400">Mengunggah cover...</p>
+            }
+          </div>
+        </div>
+
+        @if (postForm.cover_media_id) {
+          <div class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+            <img [src]="postForm.cover_media_id | mediaUrl"
+                 [alt]="postForm.title || 'Cover preview'"
+                 class="h-20 w-36 rounded-lg border border-slate-800 object-cover" />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-medium text-emerald-400">Cover terpasang</p>
+              <p class="truncate font-mono text-[11px] text-slate-400">ID: {{ postForm.cover_media_id }}</p>
+            </div>
+            <button type="button" (click)="removePostCover()" class="rounded-lg border border-rose-500/30 px-3 py-1.5 text-xs text-rose-400 hover:bg-rose-950/50">
+              Hapus Cover
+            </button>
+          </div>
+        }
 
         <div>
-            <label class="mb-1 block text-xs text-slate-400">Cover Image (Opsional)</label>
-            <input type="file" accept="image/*" (change)="onUploadPostCover($event)" class="text-xs text-slate-300" />
-            @if (postForm.cover_media_id) {
-            <p class="mt-1 font-mono text-xs text-emerald-400">ID: {{ postForm.cover_media_id }}</p>
-            }
+          <label class="mb-1.5 block text-xs font-medium text-slate-400">Ringkasan (Excerpt)</label>
+          <textarea [(ngModel)]="postForm.excerpt"
+                    name="pExcerpt"
+                    rows="2"
+                    placeholder="Ringkasan singkat yang muncul di daftar artikel dan header..."
+                    class="input-field"></textarea>
         </div>
 
-        <div class="flex gap-2 pt-2">
-            <button type="submit" class="btn-primary flex-1">{{ editingPostId() ? 'Simpan Perubahan' : 'Publish / Simpan' }}</button>
-            @if (editingPostId()) {
+        <!-- Multi-select Tags (Chips) -->
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <label class="text-xs font-medium text-slate-400">
+              Tag ({{ selectedTagIds().length }} dipilih)
+            </label>
+            <button type="button"
+                    (click)="activeTab.set('taxonomy')"
+                    class="font-mono text-[11px] text-sky-400 hover:underline">
+              Kelola master kategori &amp; tag →
+            </button>
+          </div>
+          @if (tags().length === 0) {
+            <p class="rounded-xl border border-dashed border-slate-800 px-3 py-2.5 text-xs text-slate-500">
+              Belum ada master tag. Tambahkan terlebih dahulu melalui tab Kategori &amp; Tag.
+            </p>
+          } @else {
+            <div class="flex flex-wrap gap-2">
+              @for (tag of tags(); track tag.id) {
+                <button type="button"
+                        (click)="toggleTag(tag.id)"
+                        [class]="isTagSelected(tag.id)
+                          ? 'border-sky-500 bg-sky-500/15 text-sky-300'
+                          : 'border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200'"
+                        class="rounded-full border px-3 py-1 font-mono text-xs transition">
+                  #{{ tag.name }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Markdown Editor + Toolbar + Live Preview -->
+        <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+          <!-- Toolbar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/80 px-3 py-2">
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" (click)="prefixLines('## ', 'Subjudul')" title="Heading 2"
+                      class="rounded-md px-2 py-1 font-mono text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                H2
+              </button>
+              <button type="button" (click)="prefixLines('### ', 'Bagian')" title="Heading 3"
+                      class="rounded-md px-2 py-1 font-mono text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                H3
+              </button>
+              <span class="mx-1 h-4 w-px bg-slate-700"></span>
+              <button type="button" (click)="wrapSelection('**', '**', 'teks tebal')" title="Bold"
+                      class="rounded-md px-2 py-1 text-xs font-bold text-slate-300 hover:bg-slate-800 hover:text-white">
+                B
+              </button>
+              <button type="button" (click)="wrapSelection('*', '*', 'teks miring')" title="Italic"
+                      class="rounded-md px-2 py-1 text-xs italic text-slate-300 hover:bg-slate-800 hover:text-white">
+                I
+              </button>
+              <button type="button" (click)="wrapSelection('`', '`', 'kode')" title="Inline Code"
+                      class="rounded-md px-2 py-1 font-mono text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                &lt;/&gt;
+              </button>
+              <button type="button" (click)="insertCodeBlock()" title="Code Block"
+                      class="rounded-md px-2 py-1 font-mono text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                Code
+              </button>
+              <button type="button" (click)="prefixLines('> ', 'Kutipan')" title="Blockquote"
+                      class="rounded-md px-2 py-1 text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                Quote
+              </button>
+              <button type="button" (click)="prefixLines('- ', 'Poin')" title="Bullet List"
+                      class="rounded-md px-2 py-1 text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                List
+              </button>
+              <button type="button" (click)="insertLink()" title="Insert Link"
+                      class="rounded-md px-2 py-1 text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                Link
+              </button>
+              <button type="button" (click)="insertHorizontalRule()" title="Pemisah Garis"
+                      class="rounded-md px-2 py-1 font-mono text-xs text-slate-300 hover:bg-slate-800 hover:text-white">
+                HR
+              </button>
+              <span class="mx-1 h-4 w-px bg-slate-700"></span>
+
+              <!-- Upload Gambar Inline -->
+              <label class="cursor-pointer rounded-md border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 text-xs font-medium text-sky-300 transition hover:bg-sky-500/20"
+                     [class.opacity-50]="uploadingInlineImage()">
+                {{ uploadingInlineImage() ? 'Mengunggah...' : '+ Gambar' }}
+                <input type="file"
+                       accept="image/*"
+                       class="hidden"
+                       [disabled]="uploadingInlineImage()"
+                       (change)="onUploadInlineImage($event)" />
+              </label>
+
+              <!-- Toggle Video Embed -->
+              <button type="button"
+                      (click)="toggleVideoInsert()"
+                      [class]="showVideoInsert() ? 'bg-sky-500 text-slate-950 font-semibold' : 'border-sky-500/30 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20'"
+                      class="rounded-md border px-2.5 py-1 text-xs font-medium transition">
+                + Video URL
+              </button>
+            </div>
+
+            <!-- Mode Toggle -->
+            <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+              <button type="button" (click)="editorMode.set('write')"
+                      [class]="editorMode() === 'write' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'"
+                      class="rounded-md px-2.5 py-1 transition">
+                Tulis
+              </button>
+              <button type="button" (click)="editorMode.set('split')"
+                      [class]="editorMode() === 'split' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'"
+                      class="rounded-md px-2.5 py-1 transition">
+                Split
+              </button>
+              <button type="button" (click)="editorMode.set('preview')"
+                      [class]="editorMode() === 'preview' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-slate-200'"
+                      class="rounded-md px-2.5 py-1 transition">
+                Preview
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Bar: Sisipkan Video Embed -->
+          @if (showVideoInsert()) {
+            <div class="border-b border-slate-800 bg-slate-900/50 p-3">
+              <div class="grid gap-2 md:grid-cols-12">
+                <input type="url"
+                       [(ngModel)]="videoUrlInput"
+                       name="videoUrlInput"
+                       (keydown.enter)="$event.preventDefault(); insertVideoEmbed()"
+                       placeholder="https://www.youtube.com/watch?v=... atau https://vimeo.com/..."
+                       class="input-field !py-2 text-xs md:col-span-6" />
+                <input type="text"
+                       [(ngModel)]="videoCaptionInput"
+                       name="videoCaptionInput"
+                       (keydown.enter)="$event.preventDefault(); insertVideoEmbed()"
+                       placeholder="Keterangan video (opsional)"
+                       class="input-field !py-2 text-xs md:col-span-4" />
+                <div class="flex gap-2 md:col-span-2">
+                  <button type="button" (click)="insertVideoEmbed()" class="btn-primary flex-1 !px-3 !py-2 text-xs">
+                    Sisipkan
+                  </button>
+                  <button type="button" (click)="showVideoInsert.set(false)" class="btn-secondary !px-2.5 !py-2 text-xs">
+                    ✕
+                  </button>
+                </div>
+              </div>
+              @if (videoError()) {
+                <p class="mt-2 text-xs text-rose-400">{{ videoError() }}</p>
+              }
+            </div>
+          }
+
+          <!-- Editor & Live Preview Area -->
+          <div [class]="editorMode() === 'split' ? 'grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-slate-800' : ''">
+            @if (editorMode() !== 'preview') {
+              <textarea #contentEditor
+                        [(ngModel)]="postForm.content"
+                        name="pContent"
+                        rows="16"
+                        placeholder="Tulis isi artikel dalam format Markdown..."
+                        class="w-full resize-y bg-slate-950 p-4 font-mono text-sm leading-7 text-slate-100 placeholder-slate-600 focus:outline-none"></textarea>
+            }
+
+            @if (editorMode() !== 'write') {
+              <div class="max-h-[540px] min-h-[260px] overflow-y-auto bg-slate-950/60 p-5">
+                <div class="mb-3 flex items-center justify-between border-b border-slate-800/70 pb-2">
+                  <span class="font-mono text-[11px] uppercase tracking-wider text-slate-500">Live Preview</span>
+                </div>
+                @if (postForm.content.trim()) {
+                  <app-markdown-viewer [content]="postForm.content" />
+                } @else {
+                  <p class="text-sm italic text-slate-600">Preview artikel akan muncul di sini...</p>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Footer Info Editor -->
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-slate-900/50 px-4 py-2 font-mono text-[11px] text-slate-500">
+            <span>Markdown aktif · Video: YouTube &amp; Vimeo · Gambar maks. 20MB</span>
+            <span>{{ getWordCount(postForm.content) }} kata · ~{{ getReadingMinutes(postForm.content) }} menit baca</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button type="submit" class="btn-primary px-6">
+            {{ editingPostId() ? 'Simpan Perubahan' : 'Simpan / Publish' }}
+          </button>
+          @if (editingPostId()) {
             <button type="button" (click)="resetPostForm()" class="btn-secondary">Batal</button>
-            }
+          }
         </div>
-        </form>
+      </form>
 
-        <div class="card-surface overflow-x-auto p-6 lg:col-span-3">
+      <!-- Tabel Daftar Artikel -->
+      <div class="card-surface overflow-x-auto p-6">
         <h2 class="mb-4 text-lg font-bold text-white">Daftar Artikel</h2>
-        <table class="w-full text-left text-sm">
+        @if (posts().length === 0) {
+          <p class="py-6 text-center text-sm text-slate-500">Belum ada artikel.</p>
+        } @else {
+          <table class="w-full min-w-[640px] text-left text-sm">
             <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
-            <tr>
-                <th class="pb-3">Judul</th>
-                <th class="pb-3">Status</th>
+              <tr>
+                <th class="pb-3 pr-4">Judul</th>
+                <th class="pb-3 pr-4">Kategori</th>
+                <th class="pb-3 pr-4">Tag</th>
+                <th class="pb-3 pr-4">Status</th>
                 <th class="pb-3 text-right">Aksi</th>
-            </tr>
+              </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/70">
-            @for (post of posts(); track post.id) {
+              @for (post of posts(); track post.id) {
                 <tr>
-                <td class="py-3 pr-3 font-medium text-white">{{ post.title }}</td>
-                <td class="py-3 pr-3">
+                  <td class="py-3 pr-4">
+                    <div class="font-medium text-white">{{ post.title }}</div>
+                    <div class="font-mono text-xs text-slate-500">/{{ post.slug }}</div>
+                  </td>
+                  <td class="py-3 pr-4 text-xs text-slate-300">
+                    {{ getCategoryName(post.category_id) }}
+                  </td>
+                  <td class="py-3 pr-4">
+                    @if (post.tags && post.tags.length > 0) {
+                      <div class="flex flex-wrap gap-1">
+                        @for (t of post.tags; track t.id) {
+                          <span class="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-slate-300">
+                            #{{ t.name }}
+                          </span>
+                        }
+                      </div>
+                    } @else {
+                      <span class="text-xs text-slate-600">—</span>
+                    }
+                  </td>
+                  <td class="py-3 pr-4">
                     <span [class]="post.status === 'published' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'"
-                        class="rounded-md px-2 py-0.5 font-mono text-xs">{{ post.status }}</span>
-                </td>
-                <td class="py-3 text-right space-x-2">
+                          class="rounded-md px-2 py-0.5 font-mono text-xs">
+                      {{ post.status }}
+                    </span>
+                  </td>
+                  <td class="py-3 text-right space-x-3 whitespace-nowrap">
+                    @if (post.status === 'published') {
+                      <a [routerLink]="['/blog', post.slug]" target="_blank" rel="noopener" class="text-emerald-400 hover:underline">
+                        Lihat
+                      </a>
+                    }
                     <button (click)="editPost(post)" class="text-sky-400 hover:underline">Edit</button>
                     <button (click)="deletePost(post.id!)" class="text-rose-400 hover:underline">Hapus</button>
-                </td>
+                  </td>
                 </tr>
-            }
+              }
             </tbody>
-        </table>
-        </div>
+          </table>
+        }
+      </div>
     </div>
-    }
+  }
 
-    <!-- TAB: PORTFOLIOS -->
-    @if (activeTab() === 'portfolios') {
+  <!-- TAB: KATEGORI & TAG -->
+  @if (activeTab() === 'taxonomy') {
+    <div class="grid gap-8 lg:grid-cols-2">
+      <!-- Master Kategori -->
+      <div class="space-y-6">
+        <form (ngSubmit)="saveCategory()" class="card-surface space-y-4 p-6">
+          <h2 class="text-lg font-bold text-white">
+            {{ editingCategoryId() ? 'Edit Kategori' : 'Kategori Baru' }}
+          </h2>
+          <input type="text"
+                 [(ngModel)]="categoryForm.name"
+                 (ngModelChange)="onCategoryNameChange($event)"
+                 name="catName"
+                 required
+                 placeholder="Nama kategori (mis. Backend Engineering)"
+                 class="input-field" />
+          <input type="text"
+                 [(ngModel)]="categoryForm.slug"
+                 (ngModelChange)="onCategorySlugChange()"
+                 name="catSlug"
+                 required
+                 placeholder="backend-engineering"
+                 class="input-field font-mono" />
+          <textarea [(ngModel)]="categoryForm.description"
+                    name="catDesc"
+                    rows="2"
+                    placeholder="Deskripsi singkat kategori (opsional)"
+                    class="input-field"></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="btn-primary flex-1">
+              {{ editingCategoryId() ? 'Simpan Kategori' : 'Tambah Kategori' }}
+            </button>
+            @if (editingCategoryId()) {
+              <button type="button" (click)="resetCategoryForm()" class="btn-secondary">Batal</button>
+            }
+          </div>
+        </form>
+
+        <div class="card-surface overflow-x-auto p-6">
+          <h3 class="mb-4 text-base font-bold text-white">Daftar Kategori ({{ categories().length }})</h3>
+          @if (categories().length === 0) {
+            <p class="text-sm text-slate-500">Belum ada kategori.</p>
+          } @else {
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="pb-2.5 pr-3">Nama</th>
+                  <th class="pb-2.5 pr-3">Slug</th>
+                  <th class="pb-2.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                @for (cat of categories(); track cat.id) {
+                  <tr>
+                    <td class="py-3 pr-3">
+                      <div class="font-medium text-white">{{ cat.name }}</div>
+                      @if (cat.description) {
+                        <div class="line-clamp-1 text-xs text-slate-500">{{ cat.description }}</div>
+                      }
+                    </td>
+                    <td class="py-3 pr-3 font-mono text-xs text-slate-400">{{ cat.slug }}</td>
+                    <td class="py-3 text-right space-x-2 whitespace-nowrap">
+                      <button (click)="editCategory(cat)" class="text-sky-400 hover:underline">Edit</button>
+                      <button (click)="deleteCategory(cat.id)" class="text-rose-400 hover:underline">Hapus</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+
+      <!-- Master Tag -->
+      <div class="space-y-6">
+        <form (ngSubmit)="saveTag()" class="card-surface space-y-4 p-6">
+          <h2 class="text-lg font-bold text-white">
+            {{ editingTagId() ? 'Edit Tag' : 'Tag Baru' }}
+          </h2>
+          <input type="text"
+                 [(ngModel)]="tagForm.name"
+                 (ngModelChange)="onTagNameChange($event)"
+                 name="tagName"
+                 required
+                 placeholder="Nama tag (mis. Distributed Systems)"
+                 class="input-field" />
+          <input type="text"
+                 [(ngModel)]="tagForm.slug"
+                 (ngModelChange)="onTagSlugChange()"
+                 name="tagSlug"
+                 required
+                 placeholder="distributed-systems"
+                 class="input-field font-mono" />
+          <div class="flex gap-2">
+            <button type="submit" class="btn-primary flex-1">
+              {{ editingTagId() ? 'Simpan Tag' : 'Tambah Tag' }}
+            </button>
+            @if (editingTagId()) {
+              <button type="button" (click)="resetTagForm()" class="btn-secondary">Batal</button>
+            }
+          </div>
+        </form>
+
+        <div class="card-surface overflow-x-auto p-6">
+          <h3 class="mb-4 text-base font-bold text-white">Daftar Tag ({{ tags().length }})</h3>
+          @if (tags().length === 0) {
+            <p class="text-sm text-slate-500">Belum ada tag.</p>
+          } @else {
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+                <tr>
+                  <th class="pb-2.5 pr-3">Nama</th>
+                  <th class="pb-2.5 pr-3">Slug</th>
+                  <th class="pb-2.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                @for (tag of tags(); track tag.id) {
+                  <tr>
+                    <td class="py-3 pr-3 font-medium text-sky-300">#{{ tag.name }}</td>
+                    <td class="py-3 pr-3 font-mono text-xs text-slate-400">{{ tag.slug }}</td>
+                    <td class="py-3 text-right space-x-2 whitespace-nowrap">
+                      <button (click)="editTag(tag)" class="text-sky-400 hover:underline">Edit</button>
+                      <button (click)="deleteTag(tag.id)" class="text-rose-400 hover:underline">Hapus</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- TAB: PORTFOLIOS -->
+  @if (activeTab() === 'portfolios') {
     <div class="grid gap-8 lg:grid-cols-5">
-        <form (ngSubmit)="savePortfolio()" class="card-surface space-y-4 p-6 lg:col-span-2">
+      <form (ngSubmit)="savePortfolio()" class="card-surface space-y-4 p-6 lg:col-span-2">
         <h2 class="text-lg font-bold text-white">{{ editingPortfolioId() ? 'Edit Portofolio' : 'Portofolio Baru' }}</h2>
         <input type="text" [(ngModel)]="pfForm.title" name="pfTitle" required placeholder="Nama proyek" class="input-field" />
         <input type="text" [(ngModel)]="pfForm.slug" name="pfSlug" required placeholder="slug-proyek" class="input-field font-mono" />
         <input type="text" [(ngModel)]="pfForm.role" name="pfRole" placeholder="Peran (mis. Backend Engineer)" class="input-field" />
         <select [(ngModel)]="pfForm.project_type" name="pfType" class="input-field">
-            <option value="enterprise">enterprise</option>
-            <option value="personal_mvp">personal_mvp</option>
-            <option value="desktop_tool">desktop_tool</option>
+          <option value="enterprise">enterprise</option>
+          <option value="personal_mvp">personal_mvp</option>
+          <option value="desktop_tool">desktop_tool</option>
         </select>
         <input type="text" [(ngModel)]="techStackInput" name="pfTech" placeholder="Tech stack (pisah koma, mis. Go, gRPC, PostgreSQL)" class="input-field font-mono" />
         <input type="text" [(ngModel)]="pfForm.repo_url" name="pfRepo" placeholder="URL Repository (opsional)" class="input-field" />
         <textarea [(ngModel)]="pfForm.summary" name="pfSummary" rows="3" placeholder="Ringkasan proyek" class="input-field"></textarea>
 
         <div class="space-y-2">
-            <label class="block text-xs text-slate-400">Upload Cover Image</label>
-            <input type="file" accept="image/*" (change)="onUploadPortfolioFile($event, 'image')" class="text-xs text-slate-300" />
-            <label class="block text-xs text-slate-400 pt-1">Upload Dokumen PDF Portofolio</label>
-            <input type="file" accept="application/pdf" (change)="onUploadPortfolioFile($event, 'document_pdf')" class="text-xs text-slate-300" />
-            @if (pfForm.pdf_media_id) {
+          <label class="block text-xs text-slate-400">Upload Cover Image</label>
+          <input type="file" accept="image/*" (change)="onUploadPortfolioFile($event, 'image')" class="text-xs text-slate-300" />
+          <label class="block text-xs text-slate-400 pt-1">Upload Dokumen PDF Portofolio</label>
+          <input type="file" accept="application/pdf" (change)="onUploadPortfolioFile($event, 'document_pdf')" class="text-xs text-slate-300" />
+          @if (pfForm.pdf_media_id) {
             <a [href]="pfForm.pdf_media_id | mediaUrl" target="_blank" rel="noopener" class="inline-block font-mono text-xs text-sky-400 hover:underline">
-                Lihat PDF terunggah
+              Lihat PDF terunggah
             </a>
-            }
+          }
         </div>
 
         <label class="flex items-center gap-2 text-sm text-slate-300">
-            <input type="checkbox" [(ngModel)]="pfForm.is_published" name="pfPub" class="rounded border-slate-700 bg-slate-900" />
-            Publikasikan ke halaman utama
+          <input type="checkbox" [(ngModel)]="pfForm.is_published" name="pfPub" class="rounded border-slate-700 bg-slate-900" />
+          Publikasikan ke halaman utama
         </label>
 
         <div class="flex gap-2 pt-2">
-            <button type="submit" class="btn-primary flex-1">{{ editingPortfolioId() ? 'Simpan Perubahan' : 'Simpan Portofolio' }}</button>
-            @if (editingPortfolioId()) {
+          <button type="submit" class="btn-primary flex-1">{{ editingPortfolioId() ? 'Simpan Perubahan' : 'Simpan Portofolio' }}</button>
+          @if (editingPortfolioId()) {
             <button type="button" (click)="resetPortfolioForm()" class="btn-secondary">Batal</button>
-            }
+          }
         </div>
-        </form>
+      </form>
 
-        <div class="card-surface overflow-x-auto p-6 lg:col-span-3">
+      <div class="card-surface overflow-x-auto p-6 lg:col-span-3">
         <h2 class="mb-4 text-lg font-bold text-white">Daftar Portofolio</h2>
         <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
+          <thead class="border-b border-slate-800 text-xs uppercase text-slate-400">
             <tr>
-                <th class="pb-3">Proyek</th>
-                <th class="pb-3">Tipe</th>
-                <th class="pb-3 text-right">Aksi</th>
+              <th class="pb-3">Proyek</th>
+              <th class="pb-3">Tipe</th>
+              <th class="pb-3 text-right">Aksi</th>
             </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-800/70">
+          </thead>
+          <tbody class="divide-y divide-slate-800/70">
             @for (item of portfolios(); track item.id) {
-                <tr>
+              <tr>
                 <td class="py-3 pr-3 font-medium text-white">{{ item.title }}</td>
                 <td class="py-3 pr-3 font-mono text-xs text-slate-400">{{ item.project_type }}</td>
                 <td class="py-3 text-right space-x-2">
-                    <button (click)="editPortfolio(item)" class="text-sky-400 hover:underline">Edit</button>
-                    <button (click)="deletePortfolio(item.id!)" class="text-rose-400 hover:underline">Hapus</button>
+                  <button (click)="editPortfolio(item)" class="text-sky-400 hover:underline">Edit</button>
+                  <button (click)="deletePortfolio(item.id!)" class="text-rose-400 hover:underline">Hapus</button>
                 </td>
-                </tr>
+              </tr>
             }
-            </tbody>
+          </tbody>
         </table>
-        </div>
+      </div>
     </div>
-    }
+  }
 
-    <!-- TAB: PROFILE -->
-    @if (activeTab() === 'profile') {
+  <!-- TAB: PROFILE -->
+  @if (activeTab() === 'profile') {
     <form (ngSubmit)="saveProfile()" class="card-surface max-w-3xl space-y-4 p-6">
-        <h2 class="text-lg font-bold text-white">Edit Profile &amp; CV</h2>
+      <h2 class="text-lg font-bold text-white">Edit Profile &amp; CV</h2>
 
-        <div class="grid gap-4 sm:grid-cols-2">
+      <div class="grid gap-4 sm:grid-cols-2">
         <input type="text" [(ngModel)]="profileForm.full_name" name="prName" required placeholder="Nama lengkap" class="input-field" />
         <input type="text" [(ngModel)]="profileForm.location" name="prLoc" placeholder="Lokasi" class="input-field" />
-        </div>
+      </div>
 
-        <input type="text" [(ngModel)]="profileForm.headline" name="prHeadline" placeholder="Headline profesional" class="input-field" />
+      <input type="text" [(ngModel)]="profileForm.headline" name="prHeadline" placeholder="Headline profesional" class="input-field" />
 
-        <div class="grid gap-4 sm:grid-cols-3">
+      <div class="grid gap-4 sm:grid-cols-3">
         <input type="email" [(ngModel)]="profileForm.email" name="prEmail" placeholder="Email" class="input-field" />
         <input type="text" [(ngModel)]="profileForm.phone" name="prPhone" placeholder="No. Telepon" class="input-field" />
         <input type="text" [(ngModel)]="profileForm.linkedin_url" name="prLinkedin" placeholder="URL LinkedIn" class="input-field" />
-        </div>
+      </div>
 
-        <textarea [(ngModel)]="profileForm.summary" name="prSummary" rows="4" placeholder="Ringkasan profil profesional..." class="input-field"></textarea>
+      <textarea [(ngModel)]="profileForm.summary" name="prSummary" rows="4" placeholder="Ringkasan profil profesional..." class="input-field"></textarea>
 
-        <div>
+      <div>
         <label class="mb-1 block text-xs text-slate-400">Tech Stack (pisahkan dengan koma)</label>
         <input type="text" [(ngModel)]="profileTechInput" name="prTech" placeholder="Go, gRPC, PostgreSQL, Angular, VersityGW, Docker" class="input-field font-mono" />
-        </div>
+      </div>
 
-        <div>
+      <div>
         <label class="mb-1 block text-xs text-slate-400">Ringkasan Arsitektur &amp; Fokus Teknis</label>
         <textarea [(ngModel)]="profileForm.architecture_summary" name="prArch" rows="4" placeholder="Penjelasan singkat arsitektur microservices, distributed systems, geospatial AI, dll..." class="input-field"></textarea>
-        </div>
+      </div>
 
-        <div class="grid gap-4 pt-2 sm:grid-cols-2">
+      <div class="grid gap-4 pt-2 sm:grid-cols-2">
         <div>
-            <label class="mb-1 block text-xs text-slate-400">Upload CV (PDF)</label>
-            <input type="file" accept="application/pdf" (change)="onUploadProfilePdf($event, 'cv')" class="text-xs text-slate-300" />
-            @if (profileForm.cv_pdf_media_id) {
+          <label class="mb-1 block text-xs text-slate-400">Upload CV (PDF)</label>
+          <input type="file" accept="application/pdf" (change)="onUploadProfilePdf($event, 'cv')" class="text-xs text-slate-300" />
+          @if (profileForm.cv_pdf_media_id) {
             <a [href]="profileForm.cv_pdf_media_id | mediaUrl" target="_blank" rel="noopener" class="mt-1 inline-block font-mono text-xs text-sky-400 hover:underline">
-                Lihat CV terunggah
+              Lihat CV terunggah
             </a>
-            }
+          }
         </div>
         <div>
-            <label class="mb-1 block text-xs text-slate-400">Upload Portofolio (PDF)</label>
-            <input type="file" accept="application/pdf" (change)="onUploadProfilePdf($event, 'portfolio')" class="text-xs text-slate-300" />
-            @if (profileForm.portfolio_pdf_media_id) {
+          <label class="mb-1 block text-xs text-slate-400">Upload Portofolio (PDF)</label>
+          <input type="file" accept="application/pdf" (change)="onUploadProfilePdf($event, 'portfolio')" class="text-xs text-slate-300" />
+          @if (profileForm.portfolio_pdf_media_id) {
             <a [href]="profileForm.portfolio_pdf_media_id | mediaUrl" target="_blank" rel="noopener" class="mt-1 inline-block font-mono text-xs text-sky-400 hover:underline">
-                Lihat PDF Portofolio terunggah
+              Lihat PDF Portofolio terunggah
             </a>
-            }
-        </div>
-        </div>
-
-        <div class="pt-3">
-        <button type="submit" class="btn-primary">Simpan Perubahan Profile</button>
-        </div>
-    </form>
-    }
-
-    <!-- TAB: KEAMANAN / UPDATE PASSWORD -->
-      @if (activeTab() === 'security') {
-        <form (ngSubmit)="changePassword()" class="card-surface max-w-md space-y-4 p-6">
-          <h2 class="text-lg font-bold text-white">Ganti Password Admin</h2>
-          <p class="text-xs text-slate-400">
-            Setelah password diperbarui, semua sesi refresh token lama akan dicabut.
-          </p>
-
-          @if (pwError()) {
-            <div class="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-300">
-              {{ pwError() }}
-            </div>
           }
+        </div>
+      </div>
 
-          <div>
-            <label class="mb-1.5 block text-xs text-slate-400">Password Lama</label>
-            <input type="password" [(ngModel)]="pwForm.oldPassword" name="oldPw" required
-                   placeholder="••••••••" class="input-field" />
-          </div>
+      <div class="pt-3">
+        <button type="submit" class="btn-primary">Simpan Perubahan Profile</button>
+      </div>
+    </form>
+  }
 
-          <div>
-            <label class="mb-1.5 block text-xs text-slate-400">Password Baru (min. 8 karakter)</label>
-            <input type="password" [(ngModel)]="pwForm.newPassword" name="newPw" required minlength="8"
-                   placeholder="••••••••" class="input-field" />
-          </div>
+  <!-- TAB: KEAMANAN / UPDATE PASSWORD -->
+  @if (activeTab() === 'security') {
+    <form (ngSubmit)="changePassword()" class="card-surface max-w-md space-y-4 p-6">
+      <h2 class="text-lg font-bold text-white">Ganti Password Admin</h2>
+      <p class="text-xs text-slate-400">
+        Setelah password diperbarui, semua sesi refresh token lama akan dicabut.
+      </p>
 
-          <div>
-            <label class="mb-1.5 block text-xs text-slate-400">Konfirmasi Password Baru</label>
-            <input type="password" [(ngModel)]="pwForm.confirmPassword" name="confirmPw" required
-                   placeholder="••••••••" class="input-field" />
-          </div>
-
-          <div class="pt-2">
-            <button type="submit" [disabled]="pwSubmitting()" class="btn-primary w-full">
-              {{ pwSubmitting() ? 'Menyimpan...' : 'Perbarui Password' }}
-            </button>
-          </div>
-        </form>
+      @if (pwError()) {
+        <div class="rounded-xl border border-rose-500/40 bg-rose-950/50 px-4 py-3 text-sm text-rose-300">
+          {{ pwError() }}
+        </div>
       }
+
+      <div>
+        <label class="mb-1.5 block text-xs text-slate-400">Password Lama</label>
+        <input type="password" [(ngModel)]="pwForm.oldPassword" name="oldPw" required
+               placeholder="••••••••" class="input-field" />
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs text-slate-400">Password Baru (min. 8 karakter)</label>
+        <input type="password" [(ngModel)]="pwForm.newPassword" name="newPw" required minlength="8"
+               placeholder="••••••••" class="input-field" />
+      </div>
+
+      <div>
+        <label class="mb-1.5 block text-xs text-slate-400">Konfirmasi Password Baru</label>
+        <input type="password" [(ngModel)]="pwForm.confirmPassword" name="confirmPw" required
+               placeholder="••••••••" class="input-field" />
+      </div>
+
+      <div class="pt-2">
+        <button type="submit" [disabled]="pwSubmitting()" class="btn-primary w-full">
+          {{ pwSubmitting() ? 'Menyimpan...' : 'Perbarui Password' }}
+        </button>
+      </div>
+    </form>
+  }
 </section>

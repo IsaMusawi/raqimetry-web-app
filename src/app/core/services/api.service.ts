@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
@@ -35,8 +35,15 @@ export class ApiService {
     return this.http.get<ApiResponse<Tag[]>>(`${this.apiUrl}/tags`);
   }
 
-  getPublicPosts(): Observable<ApiResponse<Post[]>> {
-    return this.http.get<ApiResponse<Post[]>>(`${this.apiUrl}/posts`);
+  getPublicPosts(filters?: { category?: string; tag?: string }): Observable<ApiResponse<Post[]>> {
+    let params = new HttpParams();
+    if (filters?.category) {
+      params = params.set('category', filters.category);
+    }
+    if (filters?.tag) {
+      params = params.set('tag', filters.tag);
+    }
+    return this.http.get<ApiResponse<Post[]>>(`${this.apiUrl}/posts`, { params });
   }
 
   getPostBySlug(slug: string): Observable<ApiResponse<Post>> {
@@ -51,9 +58,57 @@ export class ApiService {
     return this.http.get<ApiResponse<Portfolio>>(`${this.apiUrl}/portfolios/${id}`);
   }
 
+  // --- Admin Categories ---
+  getAdminCategories(): Observable<ApiResponse<Category[]>> {
+    return this.http.get<ApiResponse<Category[]>>(`${this.apiUrl}/admin/categories`);
+  }
+
+  createCategory(payload: {
+    name: string;
+    slug: string;
+    description: string;
+  }): Observable<ApiResponse<Category>> {
+    return this.http.post<ApiResponse<Category>>(`${this.apiUrl}/admin/categories`, payload);
+  }
+
+  updateCategory(
+    id: string,
+    payload: { name: string; slug: string; description: string }
+  ): Observable<ApiResponse<Category>> {
+    return this.http.put<ApiResponse<Category>>(`${this.apiUrl}/admin/categories/${id}`, payload);
+  }
+
+  deleteCategory(id: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/admin/categories/${id}`);
+  }
+
+  // --- Admin Tags ---
+  getAdminTags(): Observable<ApiResponse<Tag[]>> {
+    return this.http.get<ApiResponse<Tag[]>>(`${this.apiUrl}/admin/tags`);
+  }
+
+  createTag(payload: { name: string; slug: string }): Observable<ApiResponse<Tag>> {
+    return this.http.post<ApiResponse<Tag>>(`${this.apiUrl}/admin/tags`, payload);
+  }
+
+  updateTag(
+    id: string,
+    payload: { name: string; slug: string }
+  ): Observable<ApiResponse<Tag>> {
+    return this.http.put<ApiResponse<Tag>>(`${this.apiUrl}/admin/tags/${id}`, payload);
+  }
+
+  deleteTag(id: string): Observable<ApiResponse<null>> {
+    return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/admin/tags/${id}`);
+  }
+
   // --- Admin Posts ---
   getAdminPosts(): Observable<ApiResponse<Post[]>> {
     return this.http.get<ApiResponse<Post[]>>(`${this.apiUrl}/admin/posts`);
+  }
+
+  getAdminPostById(id: string): Observable<ApiResponse<Post>> {
+    return this.http.get<ApiResponse<Post>>(`${this.apiUrl}/admin/posts/${id}`);
   }
 
   createPost(post: Post): Observable<ApiResponse<Post>> {

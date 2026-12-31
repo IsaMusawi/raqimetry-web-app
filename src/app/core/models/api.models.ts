@@ -41,6 +41,7 @@ export interface Category {
   name: string;
   slug: string;
   description: string;
+  post_count?: number;
   created_at: string;
 }
 
@@ -48,6 +49,7 @@ export interface Tag {
   id: string;
   name: string;
   slug: string;
+  post_count?: number;
   created_at: string;
 }
 
@@ -59,12 +61,14 @@ export interface Post {
   content: string;
   cover_media_id?: string | null;
   category_id?: string | null;
+  category?: Category | null;
   author_id?: string | null;
   status: 'draft' | 'published';
   published_at?: string | null;
   created_at?: string;
   updated_at?: string;
   tags?: Tag[];
+  tag_ids?: string[];
 }
 
 export interface PortfolioSection {

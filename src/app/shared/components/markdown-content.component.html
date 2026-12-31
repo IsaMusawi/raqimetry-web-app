@@ -1,0 +1,170 @@
+<ng-template #inlineTpl let-tokens>
+    @for (tok of tokens; track $index) {
+    @if (tok.type === 'text') {
+        <span>{{ tok.text }}</span>
+    } @else if (tok.type === 'bold') {
+        <strong class="font-semibold text-white">
+        <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: tok.children ?? [] }" />
+        </strong>
+    } @else if (tok.type === 'italic') {
+        <em class="italic text-slate-100">
+        <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: tok.children ?? [] }" />
+        </em>
+    } @else if (tok.type === 'strike') {
+        <del class="line-through text-slate-400">
+        <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: tok.children ?? [] }" />
+        </del>
+    } @else if (tok.type === 'code') {
+        <code class="rounded-md border border-slate-700/80 bg-slate-900 px-1.5 py-0.5 font-mono text-[0.88em] text-sky-300">
+        {{ tok.code }}
+        </code>
+    } @else if (tok.type === 'link') {
+        <a
+        [href]="tok.href"
+        [attr.target]="tok.href?.startsWith('#') ? null : '_blank'"
+        [attr.rel]="tok.href?.startsWith('#') ? null : 'noopener noreferrer'"
+        class="text-sky-400 underline decoration-sky-400/40 underline-offset-4 transition hover:text-sky-300 hover:decoration-sky-300"
+        >{{ tok.text }}</a>
+    } @else if (tok.type === 'image') {
+        <img
+        [src]="tok.src"
+        [alt]="tok.alt ?? ''"
+        loading="lazy"
+        class="my-2 inline-block max-h-96 rounded-xl border border-slate-800 bg-slate-950"
+        />
+    }
+    }
+</ng-template>
+
+<div class="space-y-6 text-base leading-8 text-slate-200/95 sm:text-[17px]">
+    @for (block of blocks(); track $index) {
+    @if (block.type === 'heading') {
+        @if (block.level === 1) {
+        <h1 [id]="block.id" class="scroll-mt-24 pt-4 text-3xl font-extrabold tracking-tight text-white">
+            <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: block.tokens ?? [] }" />
+        </h1>
+        } @else if (block.level === 2) {
+        <h2 [id]="block.id" class="scroll-mt-24 border-b border-slate-800/70 pt-6 pb-2 text-2xl font-bold tracking-tight text-white">
+            <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: block.tokens ?? [] }" />
+        </h2>
+        } @else if (block.level === 3) {
+        <h3 [id]="block.id" class="scroll-mt-24 pt-4 text-xl font-semibold tracking-tight text-slate-100">
+            <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: block.tokens ?? [] }" />
+        </h3>
+        } @else {
+        <h4 [id]="block.id" class="scroll-mt-24 pt-2 text-lg font-semibold text-sky-300">
+            <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: block.tokens ?? [] }" />
+        </h4>
+        }
+    } @else if (block.type === 'paragraph') {
+        <p class="whitespace-pre-line text-slate-200/95">
+        <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: block.tokens ?? [] }" />
+        </p>
+    } @else if (block.type === 'code') {
+        <div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/90 shadow-lg">
+        <div class="flex items-center justify-between border-b border-slate-800/80 bg-slate-900/80 px-4 py-2">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+            {{ block.lang || 'code' }}
+            </span>
+            <button
+            type="button"
+            (click)="copyCode(block.code ?? '', $index)"
+            class="rounded-md border border-slate-700/80 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300"
+            >
+            {{ copiedIndex() === $index ? 'Disalin ✓' : 'Salin' }}
+            </button>
+        </div>
+        <pre class="overflow-x-auto p-4 font-mono text-[13px] leading-6 text-slate-200"><code>{{ block.code }}</code></pre>
+        </div>
+    } @else if (block.type === 'quote') {
+        <blockquote class="space-y-2 rounded-r-xl border-l-2 border-sky-500 bg-slate-900/50 px-5 py-4 italic text-slate-300">
+        @for (qLine of block.lines ?? []; track $index) {
+            <p class="leading-7">
+            <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: qLine }" />
+            </p>
+        }
+        </blockquote>
+    } @else if (block.type === 'list') {
+        @if (block.ordered) {
+        <ol class="list-decimal space-y-2 pl-6 text-slate-200/95 marker:font-mono marker:text-sky-400">
+            @for (item of block.items ?? []; track $index) {
+            <li class="pl-1 leading-7">
+                <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: item }" />
+            </li>
+            }
+        </ol>
+        } @else {
+        <ul class="list-disc space-y-2 pl-6 text-slate-200/95 marker:text-sky-400">
+            @for (item of block.items ?? []; track $index) {
+            <li class="pl-1 leading-7">
+                <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: item }" />
+            </li>
+            }
+        </ul>
+        }
+    } @else if (block.type === 'image') {
+        <figure class="my-8 overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950/70">
+        <img
+            [src]="block.src"
+            [alt]="block.alt ?? ''"
+            loading="lazy"
+            class="mx-auto max-h-[600px] w-full object-contain bg-slate-950"
+        />
+        @if (block.caption) {
+            <figcaption class="border-t border-slate-800/70 px-4 py-2.5 text-center font-mono text-xs text-slate-400">
+            {{ block.caption }}
+            </figcaption>
+        }
+        </figure>
+    } @else if (block.type === 'video' && block.safeEmbedUrl) {
+        <figure class="my-8 overflow-hidden rounded-2xl border border-slate-800/90 bg-slate-950">
+        <div class="relative aspect-video w-full">
+            <iframe
+            [src]="block.safeEmbedUrl"
+            [title]="block.caption || block.provider || 'Embedded video'"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen
+            class="h-full w-full border-0"
+            ></iframe>
+        </div>
+        @if (block.caption || block.provider) {
+            <figcaption class="flex items-center justify-between gap-2 border-t border-slate-800/70 px-4 py-2.5 font-mono text-xs text-slate-400">
+            <span>{{ block.caption || 'Video Embed' }}</span>
+            <span class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] uppercase tracking-wider text-sky-300">
+                {{ block.provider }}
+            </span>
+            </figcaption>
+        }
+        </figure>
+    } @else if (block.type === 'table') {
+        <div class="my-6 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/40">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-800 bg-slate-900/80 text-xs uppercase tracking-wider text-slate-300">
+            <tr>
+                @for (h of block.headers ?? []; track $index) {
+                <th class="px-4 py-3 font-semibold">
+                    <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: h }" />
+                </th>
+                }
+            </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 text-slate-300">
+            @for (row of block.rows ?? []; track $index) {
+                <tr>
+                @for (cell of row; track $index) {
+                    <td class="px-4 py-3">
+                    <ng-container *ngTemplateOutlet="inlineTpl; context: { $implicit: cell }" />
+                    </td>
+                }
+                </tr>
+            }
+            </tbody>
+        </table>
+        </div>
+    } @else if (block.type === 'hr') {
+        <hr class="my-10 border-0 h-px bg-gradient-to-r from-transparent via-slate-700 to-transparent" />
+    }
+    }
+</div>
