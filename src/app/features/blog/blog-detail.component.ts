@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/services/api.service';
 import { Post } from '../../core/models/api.models';
 import { MediaUrlPipe } from '../../shared/pipes/media-url.pipe';
-import { MarkdownContentComponent } from '../../shared/components/markdown-content.component';
+import { MarkdownViewerComponent } from '../../shared/components/markdown-viewer.component';
 import {
   estimateReadingMinutes,
   extractHeadings,
@@ -14,7 +14,7 @@ import {
 @Component({
   selector: 'app-blog-detail',
   standalone: true,
-  imports: [RouterLink, DatePipe, MediaUrlPipe, MarkdownContentComponent],
+  imports: [RouterLink, DatePipe, MediaUrlPipe, MarkdownViewerComponent],
   templateUrl: './blog-detail.component.html',
 })
 export class BlogDetailComponent implements OnInit {
@@ -62,6 +62,14 @@ export class BlogDetailComponent implements OnInit {
     }
     const pct = Math.min(100, Math.max(0, (window.scrollY / total) * 100));
     this.readingProgress.set(pct);
+  }
+
+  scrollToSection(event: Event, id: string): void {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   private loadPost(slug: string): void {

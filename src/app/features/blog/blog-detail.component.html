@@ -46,7 +46,7 @@
         <a routerLink="/blog" class="btn-primary mt-6">Kembali ke Daftar Blog</a>
       </div>
     } @else {
-        @if (post(); as p) {
+      @if (post(); as p) {
         <div class="mt-8 grid gap-10 xl:grid-cols-[minmax(0,48rem)_16rem] xl:justify-center">
           <article class="min-w-0">
             <!-- Header Artikel -->
@@ -125,6 +125,7 @@
                   @for (item of toc(); track item.id) {
                     <a
                       [href]="'#' + item.id"
+                      (click)="scrollToSection($event, item.id)"
                       [class.pl-4]="item.level === 3"
                       class="block text-sm text-slate-400 transition hover:text-sky-300"
                     >
@@ -137,7 +138,7 @@
 
             <!-- Konten Markdown (Gambar inline, Video Embed, Kode, Quote, Tabel) -->
             <div class="mt-10">
-              <app-markdown-content [content]="p.content" />
+              <app-markdown-viewer [content]="p.content" />
             </div>
 
             <!-- Tag Footer -->
@@ -206,6 +207,7 @@
                   @for (item of toc(); track item.id) {
                     <a
                       [href]="'#' + item.id"
+                      (click)="scrollToSection($event, item.id)"
                       [class.pl-3]="item.level === 3"
                       [class.text-xs]="item.level === 3"
                       class="block text-sm leading-snug text-slate-400 transition hover:text-sky-300"

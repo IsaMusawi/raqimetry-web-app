@@ -9,23 +9,23 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const token = auth.accessToken;
 
+  const isAuthEndpoint =
+    req.url.includes('/auth/login') ||
+    req.url.includes('/auth/refresh') ||
+    req.url.includes('/auth/logout');
+
   const authReq =
-    token && !req.url.includes('/auth/login') && !req.url.includes('/auth/refresh')
+    token && !isAuthEndpoint
       ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
       : req;
 
   return next(authReq).pipe(
     catchError((err: HttpErrorResponse) => {
-      if (
-        err.status === 401 &&
-        auth.refreshToken &&
-        !req.url.includes('/auth/login') &&
-        !req.url.includes('/auth/refresh')
-      ) {
+      if (err.status === 401 && !isAuthEndpoint) {
         return auth.refresh().pipe(
           switchMap((res) => {
             const retried = req.clone({
-              setHeaders: { Authorization: `Bearer ${res.data.access_token}` }
+              setHeaders: { Authorization: `Bearer ${res.data.access_token}` },
             });
             return next(retried);
           }),

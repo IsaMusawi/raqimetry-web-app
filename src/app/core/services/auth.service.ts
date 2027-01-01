@@ -5,7 +5,6 @@ import { environment } from '../../../environments/environment';
 import { ApiResponse, AuthTokenResponse, AuthUser } from '../models/api.models';
 
 const ACCESS_TOKEN_KEY = 'raqimetry_access_token';
-const REFRESH_TOKEN_KEY = 'raqimetry_refresh_token';
 const USER_KEY = 'raqimetry_user';
 
 @Injectable({ providedIn: 'root' })
@@ -14,6 +13,7 @@ export class AuthService {
   private readonly baseUrlAuth = `${this.baseUrl}/auth`;
 
   readonly currentUser = signal<AuthUser | null>(this.loadStoredUser());
+  readonly payloadKey = signal<string | null>(null);
 
   constructor(private readonly http: HttpClient) {}
 
@@ -21,8 +21,8 @@ export class AuthService {
     return localStorage.getItem(ACCESS_TOKEN_KEY);
   }
 
-  get refreshToken(): string | null {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
+  get currentPayloadKey(): string | null {
+    return this.payloadKey();
   }
 
   get isAuthenticated(): boolean {
@@ -31,14 +31,21 @@ export class AuthService {
 
   login(identifier: string, password: string): Observable<ApiResponse<AuthTokenResponse>> {
     return this.http
-      .post<ApiResponse<AuthTokenResponse>>(`${this.baseUrlAuth}/login`, { identifier, password })
+      .post<ApiResponse<AuthTokenResponse>>(
+        `${this.baseUrlAuth}/login`,
+        { identifier, password },
+        { withCredentials: true }
+      )
       .pipe(tap((res) => this.storeSession(res.data)));
   }
 
   refresh(): Observable<ApiResponse<AuthTokenResponse>> {
-    const refresh_token = this.refreshToken ?? '';
     return this.http
-      .post<ApiResponse<AuthTokenResponse>>(`${this.baseUrlAuth}/refresh`, { refresh_token })
+      .post<ApiResponse<AuthTokenResponse>>(
+        `${this.baseUrlAuth}/refresh`,
+        {},
+        { withCredentials: true }
+      )
       .pipe(tap((res) => this.storeSession(res.data)));
   }
 
@@ -52,24 +59,23 @@ export class AuthService {
   }
 
   logout(): void {
-    const refresh_token = this.refreshToken;
-    if (refresh_token) {
-      this.http.post(`${this.baseUrlAuth}/logout`, { refresh_token }).subscribe({ error: () => {} });
-    }
+    this.http
+      .post(`${this.baseUrlAuth}/logout`, {}, { withCredentials: true })
+      .subscribe({ error: () => {} });
     this.clearSession();
   }
 
   clearSession(): void {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    this.payloadKey.set(null);
     this.currentUser.set(null);
   }
 
   private storeSession(data: AuthTokenResponse): void {
     localStorage.setItem(ACCESS_TOKEN_KEY, data.access_token);
-    localStorage.setItem(REFRESH_TOKEN_KEY, data.refresh_token);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
+    this.payloadKey.set(data.payload_key ?? null);
     this.currentUser.set(data.user);
   }
 
@@ -83,7 +89,10 @@ export class AuthService {
     }
   }
 
-  changePassword(oldPassword: string, newPassword: string): Observable<ApiResponse<{ success: boolean; message: string }>> {
+  changePassword(
+    oldPassword: string,
+    newPassword: string
+  ): Observable<ApiResponse<{ success: boolean; message: string }>> {
     return this.http.put<ApiResponse<{ success: boolean; message: string }>>(
       `${this.baseUrl}/admin/password`,
       { old_password: oldPassword, new_password: newPassword }

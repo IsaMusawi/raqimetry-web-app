@@ -14,10 +14,11 @@ export interface AuthUser {
 
 export interface AuthTokenResponse {
   access_token: string;
-  refresh_token: string;
+  refresh_token?: string;
   token_type: string;
   expires_in_seconds: number;
   user: AuthUser;
+  payload_key?: string;
 }
 
 export interface Profile {
